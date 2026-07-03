@@ -30,3 +30,6 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# Generated swagger YAML (JSON is the consumed contract; kept tracked)
+docs/swagger.yaml

@@ -15,6 +15,160 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/github/contributions": {
+            "get": {
+                "description": "Returns the rolling ~12-month contribution graph (per-day counts and intensity levels).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Github"
+                ],
+                "summary": "Get GitHub contribution calendar",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github.ContributionsResponse"
+                        }
+                    },
+                    "502": {
+                        "description": "error: upstream github error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/github/languages": {
+            "get": {
+                "description": "Returns aggregated language usage across all non-fork repositories.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Github"
+                ],
+                "summary": "Get GitHub language breakdown",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/github.LanguageResponse"
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "error: upstream github error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/github/pinned": {
+            "get": {
+                "description": "Returns the user's pinned/featured repositories.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Github"
+                ],
+                "summary": "List pinned GitHub repositories",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/github.RepoResponse"
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "error: upstream github error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/github/profile": {
+            "get": {
+                "description": "Returns the GitHub profile snapshot (followers, total stars, etc.).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Github"
+                ],
+                "summary": "Get GitHub profile",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github.ProfileResponse"
+                        }
+                    },
+                    "502": {
+                        "description": "error: upstream github error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/github/repos": {
+            "get": {
+                "description": "Returns repositories, ranked by stars then most recently pushed.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Github"
+                ],
+                "summary": "List GitHub repositories",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/github.RepoResponse"
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "error: upstream github error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/visit": {
             "post": {
                 "description": "Adds a visit record for the given source. Automatically records IP, user-agent, and referrer.",
@@ -35,7 +189,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/handlers.AddVisitRequest"
+                            "$ref": "#/definitions/analytics.AddVisitRequest"
                         }
                     }
                 ],
@@ -43,7 +197,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handlers.AddVisitResponse"
+                            "$ref": "#/definitions/analytics.AddVisitResponse"
                         }
                     },
                     "400": {
@@ -87,7 +241,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/handlers.AddVisitRequest"
+                            "$ref": "#/definitions/analytics.AddVisitRequest"
                         }
                     }
                 ],
@@ -95,7 +249,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handlers.AddVisitResponse"
+                            "$ref": "#/definitions/analytics.AddVisitResponse"
                         }
                     },
                     "400": {
@@ -139,7 +293,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/handlers.AddVisitRequest"
+                            "$ref": "#/definitions/analytics.AddVisitRequest"
                         }
                     }
                 ],
@@ -147,7 +301,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handlers.AddVisitResponse"
+                            "$ref": "#/definitions/analytics.AddVisitResponse"
                         }
                     },
                     "400": {
@@ -191,7 +345,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/handlers.AddVisitRequest"
+                            "$ref": "#/definitions/analytics.AddVisitRequest"
                         }
                     }
                 ],
@@ -199,7 +353,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/handlers.AddVisitResponse"
+                            "$ref": "#/definitions/analytics.AddVisitResponse"
                         }
                     },
                     "400": {
@@ -225,7 +379,7 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "handlers.AddVisitRequest": {
+        "analytics.AddVisitRequest": {
             "type": "object",
             "required": [
                 "source"
@@ -237,12 +391,154 @@ const docTemplate = `{
                 }
             }
         },
-        "handlers.AddVisitResponse": {
+        "analytics.AddVisitResponse": {
             "type": "object",
             "properties": {
                 "message": {
                     "description": "Success message",
                     "type": "string"
+                }
+            }
+        },
+        "github.ContributionDayResponse": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "date": {
+                    "type": "string"
+                },
+                "level": {
+                    "type": "integer"
+                }
+            }
+        },
+        "github.ContributionsResponse": {
+            "type": "object",
+            "properties": {
+                "days": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github.ContributionDayResponse"
+                    }
+                },
+                "totalContributions": {
+                    "type": "integer"
+                }
+            }
+        },
+        "github.LanguageResponse": {
+            "type": "object",
+            "properties": {
+                "bytes": {
+                    "type": "integer"
+                },
+                "language": {
+                    "type": "string"
+                },
+                "percent": {
+                    "type": "number"
+                },
+                "repoCount": {
+                    "type": "integer"
+                }
+            }
+        },
+        "github.ProfileResponse": {
+            "type": "object",
+            "properties": {
+                "avatarUrl": {
+                    "type": "string"
+                },
+                "bio": {
+                    "type": "string"
+                },
+                "blog": {
+                    "type": "string"
+                },
+                "company": {
+                    "type": "string"
+                },
+                "followers": {
+                    "type": "integer"
+                },
+                "following": {
+                    "type": "integer"
+                },
+                "htmlUrl": {
+                    "type": "string"
+                },
+                "location": {
+                    "type": "string"
+                },
+                "login": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "publicRepos": {
+                    "type": "integer"
+                },
+                "totalStars": {
+                    "type": "integer"
+                }
+            }
+        },
+        "github.RepoResponse": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "forks": {
+                    "type": "integer"
+                },
+                "fullName": {
+                    "type": "string"
+                },
+                "homepage": {
+                    "type": "string"
+                },
+                "htmlUrl": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "isArchived": {
+                    "type": "boolean"
+                },
+                "isFork": {
+                    "type": "boolean"
+                },
+                "isPinned": {
+                    "type": "boolean"
+                },
+                "language": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "openIssues": {
+                    "type": "integer"
+                },
+                "pushedAt": {
+                    "type": "string"
+                },
+                "stars": {
+                    "type": "integer"
+                },
+                "topics": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "watchers": {
+                    "type": "integer"
                 }
             }
         }
@@ -251,12 +547,12 @@ const docTemplate = `{
 
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
-	Version:          "",
+	Version:          "1.0",
 	Host:             "",
 	BasePath:         "",
 	Schemes:          []string{},
-	Title:            "",
-	Description:      "",
+	Title:            "Portfolio API",
+	Description:      "Backend API for Logan Thompson's portfolio site (analytics + GitHub data).",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 	LeftDelim:        "{{",
