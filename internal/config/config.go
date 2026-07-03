@@ -9,30 +9,34 @@ import (
 )
 
 type Config struct {
-	AppEnv      string
-	Port        string
-	DBHost      string
-	DBUser      string
-	DBPassword  string
-	DBName      string
-	DBPort      string
-	DBSSLMode   string
-	FrontendURL string
+	AppEnv         string
+	Port           string
+	DBHost         string
+	DBUser         string
+	DBPassword     string
+	DBName         string
+	DBPort         string
+	DBSSLMode      string
+	FrontendURL    string
+	GithubUsername string
+	GithubToken    string
 }
 
 func LoadConfig() *Config {
 	_ = godotenv.Load()
 
 	cfg := &Config{
-		AppEnv:      getRequiredEnv("APP_ENV"),
-		Port:        getRequiredEnv("PORT"),
-		DBHost:      getRequiredEnv("DB_HOST"),
-		DBUser:      getRequiredEnv("DB_USER"),
-		DBPassword:  getRequiredEnv("DB_PASSWORD"),
-		DBName:      getRequiredEnv("DB_NAME"),
-		DBPort:      getRequiredEnv("DB_PORT"),
-		DBSSLMode:   getRequiredEnv("DB_SSLMODE"),
-		FrontendURL: getRequiredEnv("FRONTEND_URL"),
+		AppEnv:         getRequiredEnv("APP_ENV"),
+		Port:           getRequiredEnv("PORT"),
+		DBHost:         getRequiredEnv("DB_HOST"),
+		DBUser:         getRequiredEnv("DB_USER"),
+		DBPassword:     getRequiredEnv("DB_PASSWORD"),
+		DBName:         getRequiredEnv("DB_NAME"),
+		DBPort:         getRequiredEnv("DB_PORT"),
+		DBSSLMode:      getRequiredEnv("DB_SSLMODE"),
+		FrontendURL:    getRequiredEnv("FRONTEND_URL"),
+		GithubUsername: getRequiredEnv("GITHUB_USERNAME"),
+		GithubToken:    getRequiredEnv("GITHUB_TOKEN"),
 	}
 
 	return cfg
@@ -58,6 +62,6 @@ func (c *Config) IsDev() bool {
 }
 
 func (c *Config) Log() {
-	log.Printf("Environment: %s, DB: %s@%s:%s/%s, FrontendURL: %s",
-		c.AppEnv, c.DBUser, c.DBHost, c.DBPort, c.DBName, c.FrontendURL)
+	log.Printf("Environment: %s, DB: %s@%s:%s/%s, FrontendURL: %s, GithubUser: %s, GithubTokenSet: %t",
+		c.AppEnv, c.DBUser, c.DBHost, c.DBPort, c.DBName, c.FrontendURL, c.GithubUsername, c.GithubToken != "")
 }

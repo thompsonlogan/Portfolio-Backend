@@ -1,18 +1,18 @@
-package handlers
+package analytics
 
 import (
-	"api/internal/data/model"
-	"api/internal/util"
-	"api/services"
 	"log"
 	"net/http"
+
+	"api/internal/data/model"
+	"api/internal/util"
 
 	"github.com/gin-gonic/gin"
 )
 
 // AddVisitRequest defines the JSON body for recording a visit
 type AddVisitRequest struct {
-	Source  string `json:"source" binding:"required"` // Source of the visit (required)
+	Source string `json:"source" binding:"required"` // Source of the visit (required)
 }
 
 // AddVisitResponse defines the JSON response for recording a visit
@@ -20,12 +20,12 @@ type AddVisitResponse struct {
 	Message string `json:"message"` // Success message
 }
 
-type AnalyticsHandler struct {
-	service services.AnalyticsService
+type Handler struct {
+	service Service
 }
 
-func NewAnalyticsHandler(service services.AnalyticsService) *AnalyticsHandler {
-  return &AnalyticsHandler{service: service}
+func NewHandler(service Service) *Handler {
+	return &Handler{service: service}
 }
 
 type VisitJob struct {
@@ -46,10 +46,9 @@ var writeQueue = make(chan VisitJob, 100)
 // @Failure 400 {object} map[string]string "error: bad request"
 // @Failure 500 {object} map[string]string "error: internal server error"
 // @Router /visit [post]
-func (h *AnalyticsHandler) AddVisit(c *gin.Context) {
+func (h *Handler) AddVisit(c *gin.Context) {
 	h.handleVisit(c, h.service.AddVisit)
 }
-
 
 // AddGithubVisit godoc
 // @Summary Record a github visit
@@ -62,7 +61,7 @@ func (h *AnalyticsHandler) AddVisit(c *gin.Context) {
 // @Failure 400 {object} map[string]string "error: bad request"
 // @Failure 500 {object} map[string]string "error: internal server error"
 // @Router /visit/github [post]
-func (h *AnalyticsHandler) AddGithubVisit(c *gin.Context) {
+func (h *Handler) AddGithubVisit(c *gin.Context) {
 	h.handleVisit(c, h.service.AddGithubVisit)
 }
 
@@ -77,11 +76,11 @@ func (h *AnalyticsHandler) AddGithubVisit(c *gin.Context) {
 // @Failure 400 {object} map[string]string "error: bad request"
 // @Failure 500 {object} map[string]string "error: internal server error"
 // @Router /visit/linkedin [post]
-func (h *AnalyticsHandler) AddLinkedinVisit(c *gin.Context) {
+func (h *Handler) AddLinkedinVisit(c *gin.Context) {
 	h.handleVisit(c, h.service.AddLinkedinVisit)
 }
 
-// AddLinkedinVisit godoc
+// AddResumeDownload godoc
 // @Summary Record a resume download
 // @Description Adds a visit record for the given src and IP. If the record exists, increments resume download count.
 // @Tags Analytics
@@ -92,11 +91,11 @@ func (h *AnalyticsHandler) AddLinkedinVisit(c *gin.Context) {
 // @Failure 400 {object} map[string]string "error: bad request"
 // @Failure 500 {object} map[string]string "error: internal server error"
 // @Router /visit/resume [post]
-func (h *AnalyticsHandler) AddResumeDownload(c *gin.Context) {
+func (h *Handler) AddResumeDownload(c *gin.Context) {
 	h.handleVisit(c, h.service.AddResumeDownload)
 }
 
-func (h *AnalyticsHandler) handleVisit(c *gin.Context, handlerFunc func(*model.PortfolioVisit) error) {
+func (h *Handler) handleVisit(c *gin.Context, handlerFunc func(*model.PortfolioVisit) error) {
 	var req AddVisitRequest
 
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -126,8 +125,8 @@ func (h *AnalyticsHandler) handleVisit(c *gin.Context, handlerFunc func(*model.P
 	}
 }
 
-// StartAnalyticsQueueWorker runs a background worker that processes visit events
-func StartAnalyticsQueueWorker() {
+// StartQueueWorker runs a background worker that processes visit events
+func StartQueueWorker() {
 	for job := range writeQueue {
 		if err := job.Handler(job.Visit); err != nil {
 			log.Printf("failed to process visit for source=%s: %v", job.Visit.Source, err)
